@@ -1,35 +1,41 @@
-[tool.poetry]
+[project]
 name = "ukwikibot"
-version = "0.4.0"
+version = "0.5.0"
 description = "Telegram bot for retrieving information from Ukrainian Wikipedia"
-authors = ["rluts <lutsromans@gmail.com>"]
+authors = [{ name = "rluts", email = "lutsromans@gmail.com" }]
 license = "MIT"
 readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "httpx[http2]>=0.29.0",
+    "mwoauth>=0.4.0",
+    "pymorphy3>=2.0.6",
+    "pymorphy3-dicts-uk>=2.4.1.1.1663094765",
+    "python-dotenv>=1.2.4",
+    "python-telegram-bot>=22.1",
+    "pywikibot>=11.10.0",
+    "pyyaml>=6.0.4",
+    "wikidata>=0.9.0",
+]
 
-[tool.poetry.dependencies]
-python = "^3.11"
-wikidata = "^0.8.1"
-pywikibot = "^9.3.1"
-python-telegram-bot = "^21.4"
-pymorphy3 = "^2.0.2"
-pymorphy3-dicts-uk = "^2.4.1.1.1663094765"
-pytest-asyncio = "^0.23.8"
-httpx = {extras = ["http2"], version = "^0.27.0"}
-pyyaml = "^6.0.2"
-mwoauth = "^0.4.0"
-python-dotenv = "^1.0.1"
+[dependency-groups]
+dev = [
+    "black>=26.10.1",
+    "ruff>=0.17.6",
+    "ty>=1.2.0",
+]
+test = [
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+]
 
-
-[tool.poetry.group.dev.dependencies]
-black = "^24.8.0"
-ruff = "^0.5.7"
-
-
-[tool.poetry.group.test.dependencies]
-pytest = "^8.3.2"
+[tool.uv]
+package = false
+default-groups = ["dev", "test"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]
 
 [tool.ruff]
@@ -43,7 +49,3 @@ select = ["E", "F", "C", "I", "Q"]
 
 [tool.ruff.lint.mccabe]
 max-complexity = 8
-
-[build-system]
-requires = ["poetry-core"]
-build-backend = "poetry.core.masonry.api"

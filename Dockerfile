@@ -1,9 +1,14 @@
 FROM python:3.12-alpine
+COPY --from=ghcr.io/astral-sh/uv:0.11 /uv /uvx /bin/
 
 WORKDIR /home/ukwikibot/src
-COPY . .
 RUN apk add build-base libressl-dev musl-dev libffi-dev curl vim cargo
-ENV CRYPTOGRAPHY_DONT_BUILD_RUST=1
-RUN pip install poetry
-RUN poetry config virtualenvs.create false && poetry install --without dev,test --no-root && rm -rf "$POETRY_CACHE_DIR"
-CMD ["poetry", "run", "python", "run.py"]
+ENV CRYPTOGRAPHY_DONT_BUILD_RUST=1 \
+    UV_PROJECT_ENVIRONMENT=/opt/venv \
+    UV_COMPILE_BYTECODE=1 \
+    UV_LINK_MODE=copy \
+    PATH="/opt/venv/bin:$PATH"
+COPY pyproject.toml uv.lock ./
+RUN uv sync --locked --no-default-groups --no-cache
+COPY . .
+CMD ["python", "run.py"]

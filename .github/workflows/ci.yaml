@@ -19,19 +19,19 @@ jobs:
     - name: Checkout repository
       uses: actions/checkout@v3
 
-    - name: Set up Python
-      uses: actions/setup-python@v4
+    - name: Install uv
+      uses: astral-sh/setup-uv@v7
       with:
         python-version: '3.12'
 
-    - name: Install Poetry
-      run: pip install poetry
-
     - name: Install dependencies
-      run: poetry install
+      run: uv sync --locked
 
     - name: Ruff check
-      run: poetry run ruff check
+      run: uv run ruff check
+
+    - name: Ty check
+      run: uv run ty check
 
     - name: Run tests
-      run: poetry run pytest tests/
+      run: uv run pytest tests/
