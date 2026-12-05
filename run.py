@@ -3,7 +3,7 @@ import logging
 import logging.config
 
 import yaml
-from telegram.ext import Application
+from telegram.ext import Application, Updater
 
 from wikibot.bot import setup_bot
 
@@ -14,15 +14,21 @@ def setup_logging() -> None:
         logging.config.dictConfig(config)
 
 
+def get_updater(application: Application) -> Updater:
+    if application.updater is None:
+        raise RuntimeError("The application has no updater")
+    return application.updater
+
+
 async def start(application: Application) -> Application:
     await application.initialize()
-    await application.updater.start_polling()
+    await get_updater(application).start_polling()
     await application.start()
     return application
 
 
 async def stop(application: Application) -> None:
-    await application.updater.stop()
+    await get_updater(application).stop()
     await application.stop()
     await application.shutdown()
 

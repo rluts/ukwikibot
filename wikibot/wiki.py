@@ -35,14 +35,13 @@ class WikiManager:
 
     def login(self):
         if not config.wiki_disable_auth:
-            pywikibot.config.usernames["*"]["*"] = config.wiki_username
-            authenticate = (
-                config.wiki_consumer_token,
-                config.wiki_consumer_secret,
-                config.wiki_access_token,
-                config.wiki_access_secret,
-            )
-            pywikibot.config.authenticate["*"] = authenticate
+            username = config.wiki_username
+            consumer_token, consumer_secret = config.wiki_consumer_token, config.wiki_consumer_secret
+            access_token, access_secret = config.wiki_access_token, config.wiki_access_secret
+            if not (username and consumer_token and consumer_secret and access_token and access_secret):
+                raise ValueError("Missing Wikipedia credentials")
+            pywikibot.config.usernames["*"]["*"] = username
+            pywikibot.config.authenticate["*"] = (consumer_token, consumer_secret, access_token, access_secret)
             pywikibot.config.put_throttle = 0
             self.site = pywikibot.Site(code="uk", fam="wikipedia")
             self.site.login()
@@ -69,7 +68,10 @@ class WikiManager:
         request = self.site.simple_request(**params)
         response = request.submit()
         try:
-            return self.parse_text(next(iter(response["query"]["pages"].values()), None)["extract"])
+            page_data = next(iter(response["query"]["pages"].values()), None)
+            if page_data is None:
+                return None
+            return self.parse_text(page_data["extract"])
         except (KeyError, TypeError):
             return None
 
@@ -96,14 +98,16 @@ class WikiManager:
     async def get_random_page(self) -> pywikibot.Page | None:
         return await self.loop.run_in_executor(None, self._get_random_page)
 
-    async def random(self) -> str:
+    async def random(self) -> str | None:
         page = await self.get_random_page()
 
         return await self.get_page_summary(page)
 
     def _get_gender(self, page) -> str:
         item = pywikibot.ItemPage.fromPage(page)
-        wb_item = next(iter(item.claims["P21"]), None)
+        wb_item = next(iter(item.claims.get("P21", [])), None)
+        if wb_item is None:
+            return "unknown"
         if wb_item.target.title() == "Q6581097":
             return "male"
         elif wb_item.target.title() == "Q6581072":

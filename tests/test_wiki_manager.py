@@ -20,6 +20,7 @@ async def test_genitive_search():
 async def test_genitive_search_image():
     manager = WikiManager()
     kyiv, description_url, category = await manager.get_images_genitive("Києва")
+    assert kyiv is not None and description_url is not None
     assert kyiv.startswith("https://upload.wikimedia.org/wikipedia/commons/thumb/")
     assert description_url.startswith("https://commons.wikimedia.org/")
     assert category == "Kyiv"
@@ -28,14 +29,18 @@ async def test_genitive_search_image():
 async def test_search():
     manager = WikiManager()
     lviv = await manager.search("Львів")
+    assert lviv is not None
     assert "місто на заході України" in lviv
 
 
 async def test_coordinates():
     manager = WikiManager()
     lviv = await manager.genitive_search("Львова")
-    lat, long = await manager.get_coords(lviv)
-    assert round(lat, 2), round(long, 2) == (49.84, 24.03)
+    assert lviv is not None
+    coords = await manager.get_coords(lviv)
+    assert coords is not None
+    lat, long = coords
+    assert (round(lat, 2), round(long, 2)) == (49.84, 24.03)
 
 
 async def test_day_of_death():
